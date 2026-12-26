@@ -23,17 +23,11 @@ inline std::string_view trimTrailingSlashes(std::string_view s) {
     return s;
 }
 
-// Rewrites Boomlings / database / *GJSongInfo.php URLs to:
-// https://dashblockgd.ps.fhgdps.com/<endpoint>
-inline std::string rewriteUrl(
-    std::string_view rawUrl,
-    std::string_view baseUrl = {},
-    std::string_view secondaryUrl = {}
-) {
+inline std::string rewriteUrl(std::string_view rawUrl) {
     std::string_view target = trimTrailingSlashes(kTargetBase);
     std::string lower = toLower(rawUrl);
 
-    // 1. Direct match for GetGJSongInfo.php / getGJSongInfo.php
+    // Normalize GetGJSongInfo.php / getGJSongInfo.php -> /getGJSongInfo.php
     constexpr std::string_view kSongNeedle = "gjsonginfo.php";
     if (auto pos = lower.find(kSongNeedle); pos != std::string_view::npos) {
         auto slashPos = rawUrl.rfind('/', pos);
@@ -44,21 +38,18 @@ inline std::string rewriteUrl(
 
         if (lowerFile.starts_with("getgjsonginfo.php")) {
             std::string suffix = "getGJSongInfo.php";
-            suffix += rawUrl.substr(pos + kSongNeedle.size()); // preserves ?query if any
+            suffix += rawUrl.substr(pos + kSongNeedle.size());
             return std::string(target) + "/" + suffix;
         }
     }
 
-    // 2. Match known Boomlings / database prefixes or ServerAPI base/secondary URLs
+    // Rewrite Boomlings / database endpoints
     const std::string_view prefixes[] = {
         "https://www.boomlings.com/database/",
         "http://www.boomlings.com/database/",
-        baseUrl,
-        secondaryUrl,
     };
 
     for (auto prefix : prefixes) {
-        if (prefix.empty()) continue;
         std::string lowerPrefix = toLower(prefix);
         if (lower.starts_with(lowerPrefix)) {
             std::string_view rest = rawUrl.substr(prefix.size());
@@ -72,4 +63,4 @@ inline std::string rewriteUrl(
     return std::string(rawUrl);
 }
 
-}
+} // namespace dgdps
