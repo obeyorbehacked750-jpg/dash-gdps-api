@@ -1,14 +1,14 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCFileUtils.hpp>
-#include <filesystem>
+#include <string>
+#include <string_view>
 
 using namespace geode::prelude;
 
 namespace dgdps {
-    inline std::filesystem::path getIsolatedSaveDir() {
+    inline asp::fs::Path getIsolatedSaveDir() {
         auto dir = Mod::get()->getSaveDir() / "dgdps_save";
-        std::error_code ec;
-        std::filesystem::create_directories(dir, ec);
+        (void)geode::utils::file::createDirectoryAll(dir);
         return dir;
     }
 
@@ -21,7 +21,7 @@ namespace dgdps {
 }
 
 class $modify(DGDPSSaveRedirect, CCFileUtils) {
-    gd::string fullPathForFilename(char const* filename, bool skipSuffix) {
+    std::string fullPathForFilename(char const* filename, bool skipSuffix) {
         if (filename) {
             std::string_view name(filename);
             if (dgdps::isSaveFile(name)) {
