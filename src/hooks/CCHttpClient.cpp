@@ -3,6 +3,18 @@
 
 using namespace geode::prelude;
 
+namespace {
+    const char* methodName(CCHttpRequest::RequestType type) {
+        switch (type) {
+            case CCHttpRequest::RequestType::kHttpGet: return "GET";
+            case CCHttpRequest::RequestType::kHttpPost: return "POST";
+            case CCHttpRequest::RequestType::kHttpPut: return "PUT";
+            case CCHttpRequest::RequestType::kHttpDelete: return "DELETE";
+            default: return "OTHER";
+        }
+    }
+}
+
 class $modify(DGDPSHttpClient, CCHttpClient) {
     void send(CCHttpRequest* req) {
         if (!req) {
@@ -20,7 +32,9 @@ class $modify(DGDPSHttpClient, CCHttpClient) {
             rewritten = fmt::format("{}/music/{}", target, rawUrl.substr(41));
         }
 
-        dgdps::recordRequest(rawUrl, rewritten);
+        if (rawUrl.find("google.com") == std::string::npos) {
+            dgdps::recordRequest(rawUrl, rewritten, methodName(req->getRequestType()));
+        }
 
         if (rewritten != rawUrl) {
             log::debug("[DGDPS] {} -> {}", rawUrl, rewritten);
