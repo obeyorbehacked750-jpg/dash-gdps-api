@@ -2,14 +2,15 @@
 #include "../DGDPS.hpp"
 
 using namespace geode::prelude;
+using cocos2d::extension::HttpRequestType;
 
 namespace {
-    const char* methodName(CCHttpRequest::Type type) {
+    const char* methodName(HttpRequestType type) {
         switch (type) {
-            case CCHttpRequest::Type::kHttpGet: return "GET";
-            case CCHttpRequest::Type::kHttpPost: return "POST";
-            case CCHttpRequest::Type::kHttpPut: return "PUT";
-            case CCHttpRequest::Type::kHttpDelete: return "DELETE";
+            case HttpRequestType::kHttpGet: return "GET";
+            case HttpRequestType::kHttpPost: return "POST";
+            case HttpRequestType::kHttpPut: return "PUT";
+            case HttpRequestType::kHttpDelete: return "DELETE";
             default: return "OTHER";
         }
     }
