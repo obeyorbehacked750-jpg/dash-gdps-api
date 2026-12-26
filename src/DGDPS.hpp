@@ -13,6 +13,7 @@ inline constexpr std::string_view kTargetBase = "https://dashblockgd.ps.fhgdps.c
 struct DebugEntry {
     std::string original;
     std::string rewritten;
+    std::string method;
     bool changed = false;
 };
 
@@ -26,14 +27,14 @@ inline std::vector<DebugEntry>& debugLog() {
     return log;
 }
 
-inline void recordRequest(std::string original, std::string rewritten) {
+inline void recordRequest(std::string original, std::string rewritten, std::string method = "UNKNOWN") {
     std::lock_guard<std::mutex> lock(debugMutex());
     auto& log = debugLog();
-    if (log.size() >= 40) {
+    if (log.size() >= 60) {
         log.erase(log.begin());
     }
-    bool changed = (original != rewritten);
-    log.push_back(DebugEntry{std::move(original), std::move(rewritten), changed});
+    const bool changed = (original != rewritten);
+    log.push_back(DebugEntry{std::move(original), std::move(rewritten), std::move(method), changed});
 }
 
 inline std::vector<DebugEntry> getDebugLogCopy() {
@@ -56,6 +57,25 @@ inline std::string_view trimTrailingSlashes(std::string_view s) {
     return s;
 }
 
+inline std::string collapseSlashesAfterScheme(std::string url) {
+    auto schemeEnd = url.find("://");
+    if (schemeEnd == std::string::npos) return url;
+    size_t i = schemeEnd + 3;
+    std::string out = url.substr(0, i);
+    bool prevSlash = false;
+    for (; i < url.size(); ++i) {
+        char c = url[i];
+        if (c == '/') {
+            if (!prevSlash) out.push_back(c);
+            prevSlash = true;
+        } else {
+            out.push_back(c);
+            prevSlash = false;
+        }
+    }
+    return out;
+}
+
 inline std::string rewriteUrl(std::string_view rawUrl) {
     std::string_view target = trimTrailingSlashes(kTargetBase);
     std::string lower = toLower(rawUrl);
@@ -72,16 +92,17 @@ inline std::string rewriteUrl(std::string_view rawUrl) {
         if (lowerFile.starts_with("getgjsonginfo.php")) {
             std::string suffix = "getGJSongInfo.php";
             suffix += rawUrl.substr(pos + kSongNeedle.size());
-            return std::string(target) + "/" + suffix;
+            return collapseSlashesAfterScheme(std::string(target) + "/" + suffix);
         }
     }
 
-    // Rewrite Boomlings / database endpoints (and any /database/ path)
     const std::string_view prefixes[] = {
         "https://www.boomlings.com/database/",
         "http://www.boomlings.com/database/",
         "https://boomlings.com/database/",
         "http://boomlings.com/database/",
+        "https://www.boomlings.com/database",
+        "http://www.boomlings.com/database",
     };
 
     for (auto prefix : prefixes) {
@@ -91,7 +112,12 @@ inline std::string rewriteUrl(std::string_view rawUrl) {
             while (!rest.empty() && rest.front() == '/') {
                 rest.remove_prefix(1);
             }
-            return std::string(target) + "/" + std::string(rest);
+            std::string out = std::string(target);
+            if (!rest.empty()) {
+                out += "/";
+                out += rest;
+            }
+            return collapseSlashesAfterScheme(std::move(out));
         }
     }
 
