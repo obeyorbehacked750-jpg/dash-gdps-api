@@ -1,12 +1,45 @@
 #pragma once
 #include <algorithm>
 #include <cctype>
+#include <mutex>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace dgdps {
 
 inline constexpr std::string_view kTargetBase = "https://dashblockgd.ps.fhgdps.com";
+
+struct DebugEntry {
+    std::string original;
+    std::string rewritten;
+    bool changed = false;
+};
+
+inline std::mutex& debugMutex() {
+    static std::mutex m;
+    return m;
+}
+
+inline std::vector<DebugEntry>& debugLog() {
+    static std::vector<DebugEntry> log;
+    return log;
+}
+
+inline void recordRequest(std::string original, std::string rewritten) {
+    std::lock_guard<std::mutex> lock(debugMutex());
+    auto& log = debugLog();
+    if (log.size() >= 40) {
+        log.erase(log.begin());
+    }
+    bool changed = (original != rewritten);
+    log.push_back(DebugEntry{std::move(original), std::move(rewritten), changed});
+}
+
+inline std::vector<DebugEntry> getDebugLogCopy() {
+    std::lock_guard<std::mutex> lock(debugMutex());
+    return debugLog();
+}
 
 inline std::string toLower(std::string_view s) {
     std::string out(s);
@@ -43,10 +76,12 @@ inline std::string rewriteUrl(std::string_view rawUrl) {
         }
     }
 
-    // Rewrite Boomlings / database endpoints
+    // Rewrite Boomlings / database endpoints (and any /database/ path)
     const std::string_view prefixes[] = {
         "https://www.boomlings.com/database/",
         "http://www.boomlings.com/database/",
+        "https://boomlings.com/database/",
+        "http://boomlings.com/database/",
     };
 
     for (auto prefix : prefixes) {
