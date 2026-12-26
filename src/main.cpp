@@ -15,7 +15,7 @@ class $modify(DGDPSMenuLayer, MenuLayer) {
 
             FLAlertLayer::create(
                 "Dash GDPS Mode",
-                "You turn on Dash GDPS mode!\n"
+                "You turned on <cg>Dash GDPS Mode</c> (<cy>dashblockgd.ps.fhgdps.com</c>).\n"
                 "To turn it off, disable this mod in Geode.\n\n"
                 "<cr>Beta:</c> Some features may not work properly.",
                 "Okey?"
