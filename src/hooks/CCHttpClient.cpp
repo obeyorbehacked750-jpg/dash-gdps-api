@@ -20,6 +20,8 @@ class $modify(DGDPSHttpClient, CCHttpClient) {
             rewritten = fmt::format("{}/music/{}", target, rawUrl.substr(41));
         }
 
+        dgdps::recordRequest(rawUrl, rewritten);
+
         if (rewritten != rawUrl) {
             log::debug("[DGDPS] {} -> {}", rawUrl, rewritten);
             req->setUrl(rewritten.c_str());
