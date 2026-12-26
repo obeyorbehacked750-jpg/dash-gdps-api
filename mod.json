@@ -1,0 +1,22 @@
+{
+    "geode": "6.0.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "chipy.dashgdps",
+    "name": "Dash GDPS",
+    "version": "v1.0.0-beta.1",
+    "developer": "Chipy",
+    "description": "Switches Geometry Dash to Dash GDPS (Dash Geometry Dash Private Server)",
+    "settings": {
+        "audio-fix": {
+            "name": "Disable Audio Redirect",
+            "description": "Keep Newgrounds audio downloads pointing to Newgrounds instead of redirecting to the GDPS /music/ endpoint.",
+            "type": "bool",
+            "default": false
+        }
+    }
+}
