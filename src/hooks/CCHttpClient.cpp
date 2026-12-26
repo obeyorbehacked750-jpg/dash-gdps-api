@@ -2,7 +2,7 @@
 #include "../DGDPS.hpp"
 
 using namespace geode::prelude;
-using cocos2d::extension::HttpRequestType;
+using HttpRequestType = CCHttpRequest::HttpRequestType;
 
 namespace {
     const char* methodName(HttpRequestType type) {
