@@ -4,12 +4,12 @@
 using namespace geode::prelude;
 
 namespace {
-    const char* methodName(CCHttpRequest::RequestType type) {
+    const char* methodName(CCHttpRequest::Type type) {
         switch (type) {
-            case CCHttpRequest::RequestType::kHttpGet: return "GET";
-            case CCHttpRequest::RequestType::kHttpPost: return "POST";
-            case CCHttpRequest::RequestType::kHttpPut: return "PUT";
-            case CCHttpRequest::RequestType::kHttpDelete: return "DELETE";
+            case CCHttpRequest::Type::kHttpGet: return "GET";
+            case CCHttpRequest::Type::kHttpPost: return "POST";
+            case CCHttpRequest::Type::kHttpPut: return "PUT";
+            case CCHttpRequest::Type::kHttpDelete: return "DELETE";
             default: return "OTHER";
         }
     }
